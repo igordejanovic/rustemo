@@ -78,7 +78,9 @@ pub fn generate_parser(
 
     let mut parser = RustemoParser::new();
     let file = parser.parse_file(grammar_path)?;
-    let grammar: Grammar = GrammarBuilder::new().try_from_file(file, Some(grammar_path))?;
+    let grammar: Grammar = GrammarBuilder::new()
+        .fancy_regex(settings.fancy_regex)
+        .try_from_file(file, Some(grammar_path))?;
 
     // Check recognizers definition. If default string lexer is used all
     // recognizers must be defined. If custom lexer is used no recognizer should

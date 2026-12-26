@@ -1,0 +1,38 @@
+TranslationUnit: ext_decls=ExternalDeclaration+;
+
+ExternalDeclaration     : FunctionDefinition
+                        | DeclarationStatement
+                        | AssignmentStatement
+                        ;
+
+FunctionDefinition      : FnT id=Id '(' ')' HeaderColon
+                            statement_block=StatementBlock
+                          'end'
+                        ;
+
+StatementBlock          : statements=Statement+;
+
+Statement               : DeclarationStatement
+                        | AssignmentStatement
+                        ;
+
+DeclarationStatement    : 'int' id=DotAccessExpression '=' rvalue=Integer {shift};
+
+AssignmentStatement     : var=DotAccessExpression op=AssignmentOperator rvalue=Integer {shift};
+
+DotAccessExpression     : names=Id+[Dot];
+
+terminals
+
+Integer: /[-+]?[0-9]+(_[0-9]+)*/ ;
+EndT: 'end';
+AssignmentOperator: '=';
+FnT: 'fn';
+OpenParen: '(';
+CloseParen: ')';
+HeaderColon: ':';
+IntT: 'int';
+Dot: '.';
+
+Id: /[_a-zA-Z][_a-zA-Z0-9]*/;
+KEYWORD: /\w+/;

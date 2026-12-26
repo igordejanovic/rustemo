@@ -740,9 +740,6 @@ comments:
 
 ## Handling keywords in your language
 
-```admonish danger "Not implemented"
-This is currently not implemented.
-```
 By default parser will match given string recognizer even if it is part of some
 larger word, i.e. it will not require matching on the word boundary. This is not
 the desired behavior for language keywords.
@@ -769,7 +766,7 @@ Rustemo allows the definition of a special terminal rule `KEYWORD`. This rule
 must define a [regular expression recognizer](#regular-expression-recognizer).
 Any string recognizer in the grammar that can be also recognized by the
 `KEYWORD` recognizer is treated as a keyword and is changed during grammar
-construction to match only on word boundary.
+construction to match only on word boundaries.
 
 For example:
 

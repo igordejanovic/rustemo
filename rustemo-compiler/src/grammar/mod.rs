@@ -86,6 +86,11 @@ pub struct Terminal {
     /// or a custom recognizer).
     pub has_content: bool,
 
+    /// Whether this terminal is a keyword string recognizer. If a special
+    /// `KEYWORD` terminal is defined, string terminals recognized by its regex
+    /// are treated as keywords and must match on word boundaries.
+    pub keyword: bool,
+
     /// Is this terminal reachable from the start rule.
     /// Used to determine layout-only rules.
     pub reachable: Cell<bool>,

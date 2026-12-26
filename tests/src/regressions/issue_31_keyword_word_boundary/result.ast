@@ -1,0 +1,73 @@
+TranslationUnit {
+    ext_decls: [
+        AssignmentStatement(
+            AssignmentStatement {
+                var: DotAccessExpression {
+                    names: [
+                        "fn_y",
+                    ],
+                },
+                rvalue: "0",
+            },
+        ),
+        FunctionDefinition(
+            FunctionDefinition {
+                id: "test_fn",
+                statement_block: StatementBlock {
+                    statements: [
+                        AssignmentStatement(
+                            AssignmentStatement {
+                                var: DotAccessExpression {
+                                    names: [
+                                        "fn_x",
+                                    ],
+                                },
+                                rvalue: "0",
+                            },
+                        ),
+                        DeclarationStatement(
+                            DeclarationStatement {
+                                id: DotAccessExpression {
+                                    names: [
+                                        "some_int",
+                                    ],
+                                },
+                                rvalue: "1",
+                            },
+                        ),
+                        AssignmentStatement(
+                            AssignmentStatement {
+                                var: DotAccessExpression {
+                                    names: [
+                                        "my_fn_end",
+                                    ],
+                                },
+                                rvalue: "2",
+                            },
+                        ),
+                        AssignmentStatement(
+                            AssignmentStatement {
+                                var: DotAccessExpression {
+                                    names: [
+                                        "int_x",
+                                    ],
+                                },
+                                rvalue: "3",
+                            },
+                        ),
+                        AssignmentStatement(
+                            AssignmentStatement {
+                                var: DotAccessExpression {
+                                    names: [
+                                        "end_x",
+                                    ],
+                                },
+                                rvalue: "4",
+                            },
+                        ),
+                    ],
+                },
+            },
+        ),
+    ],
+}
