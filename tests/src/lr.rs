@@ -10,6 +10,7 @@ mod lexer;
 mod lexical_ambiguity;
 mod output_dir;
 mod partial;
+mod regressions;
 mod rule_patterns;
 mod special;
 mod sugar;

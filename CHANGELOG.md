@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 # [Unreleased]
 
+## Fixed
+- Implemented `KEYWORD` terminal handling. String terminals recognized by the
+  `KEYWORD` regex are now matched on word boundaries, so identifiers starting
+  with a keyword are not mistaken for keywords. See [31].
+
+[31]: https://github.com/igordejanovic/rustemo/issues/31
+
 
 # [0.9.1] - 2026-03-29
 

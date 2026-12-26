@@ -384,3 +384,46 @@ fn invalid_names_3() {
         format!("{:#?}", grammar)
     );
 }
+
+#[test]
+fn keyword_terminals() {
+    let grammar: Grammar = r#"
+        S: fn_kw fn_x eq id;
+        terminals
+        fn_kw: 'fn';
+        fn_x: 'fn_x';
+        partial: 'fn-';
+        eq: '=';
+        id: /\w+/;
+        KEYWORD: /\w+/;
+    "#
+    .parse()
+    .unwrap();
+
+    let keywords: Vec<&str> = grammar
+        .terminals
+        .iter()
+        .filter(|t| t.keyword)
+        .map(|t| t.name.as_str())
+        .collect();
+    assert_eq!(keywords, &["fn_kw", "fn_x"]);
+}
+
+#[test]
+fn keyword_requires_regex_recognizer() {
+    let grammar: rustemo::Result<Grammar> = r#"
+        S: 'foo';
+        terminals
+        foo: 'foo';
+        KEYWORD: 'foo';
+    "#
+    .parse();
+
+    match grammar {
+        Err(rustemo::Error::ParseError(e)) => assert_eq!(
+            e.message,
+            "KEYWORD rule must have a regex recognizer defined."
+        ),
+        other => panic!("Expected ParseError, got {other:?}"),
+    }
+}

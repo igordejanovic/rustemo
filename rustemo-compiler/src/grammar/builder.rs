@@ -4,7 +4,7 @@ use std::{
     path::Path,
 };
 
-use rustemo::{Result, ValSpan};
+use rustemo::{Result, SourceSpan, ValSpan};
 
 use crate::{
     grammar::{Grammar, DEFAULT_PRIORITY},
@@ -33,6 +33,38 @@ macro_rules! resolving {
 }
 
 #[derive(Debug)]
+enum KeywordRegex {
+    Standard(regex::Regex),
+    Fancy(fancy_regex::Regex),
+}
+
+impl KeywordRegex {
+    fn new(pattern: &str, fancy_regex: bool) -> std::result::Result<Self, String> {
+        if fancy_regex {
+            fancy_regex::Regex::new(pattern)
+                .map(Self::Fancy)
+                .map_err(|e| e.to_string())
+        } else {
+            regex::Regex::new(pattern)
+                .map(Self::Standard)
+                .map_err(|e| e.to_string())
+        }
+    }
+
+    fn full_match(&self, value: &str) -> std::result::Result<bool, String> {
+        match self {
+            Self::Standard(regex) => Ok(regex
+                .find(value)
+                .is_some_and(|m| m.start() == 0 && m.end() == value.len())),
+            Self::Fancy(regex) => Ok(regex
+                .find(value)
+                .map_err(|e| e.to_string())?
+                .is_some_and(|m| m.start() == 0 && m.end() == value.len())),
+        }
+    }
+}
+
+#[derive(Debug)]
 pub(crate) struct GrammarBuilder {
     file: String,
     terminals: BTreeMap<String, Terminal>,
@@ -43,6 +75,7 @@ pub(crate) struct GrammarBuilder {
     next_nonterm_idx: NonTermIndex,
     next_prod_idx: ProdIndex,
     start_rule_name: String,
+    fancy_regex: bool,
 }
 
 impl GrammarBuilder {
@@ -57,7 +90,13 @@ impl GrammarBuilder {
             next_nonterm_idx: NonTermIndex(0),
             next_prod_idx: ProdIndex(0),
             start_rule_name: "".into(),
+            fancy_regex: false,
         }
+    }
+
+    pub fn fancy_regex(mut self, fancy_regex: bool) -> Self {
+        self.fancy_regex = fancy_regex;
+        self
     }
 
     fn get_term_idx(&mut self) -> TermIndex {
@@ -159,9 +198,22 @@ impl GrammarBuilder {
         &mut self,
         grammar_terminals: Vec<rustemo_actions::TerminalRule>,
     ) -> Result<()> {
+        let mut keyword: Option<(String, Option<SourceSpan>)> = None;
         for mut terminal in grammar_terminals {
             let term_idx = self.get_term_idx();
             self.check_identifier(&terminal.name)?;
+            if terminal.name.as_ref() == "KEYWORD" {
+                match &terminal.recognizer {
+                    Some(Recognizer::RegexTerm(regex)) => {
+                        keyword = Some((regex.as_ref().clone(), terminal.name.span));
+                    }
+                    _ => err!(
+                        "KEYWORD rule must have a regex recognizer defined.".to_owned(),
+                        Some(self.file.clone()),
+                        terminal.name.span
+                    )?,
+                }
+            }
             self.terminals.insert(
                 terminal.name.as_ref().to_string(),
                 Terminal {
@@ -177,6 +229,7 @@ impl GrammarBuilder {
                         None => true,
                     },
                     recognizer: terminal.recognizer,
+                    keyword: false,
                     // Extract priority from meta-data
                     prio: if let Some(ConstVal::Int(prio)) = terminal.meta.remove("priority") {
                         let p = prio.clone().into();
@@ -205,6 +258,10 @@ impl GrammarBuilder {
             );
         }
 
+        if let Some((keyword_regex, span)) = keyword {
+            self.fix_keyword_terminals(&keyword_regex, span)?;
+        }
+
         for terminal in self.terminals.values() {
             // Collect each terminal which uses a string match recognizer
             // Those can be used as inline terminals in productions.
@@ -214,6 +271,43 @@ impl GrammarBuilder {
             }
         }
         log!("Terminal matches: {:?}", self.terminals_matches);
+
+        Ok(())
+    }
+
+    /// If a special `KEYWORD` terminal with a regex recognizer is defined, mark
+    /// every string terminal whose full string is recognized by the `KEYWORD`
+    /// regex as a keyword. Keyword terminals are generated to match only on
+    /// word boundaries.
+    fn fix_keyword_terminals(
+        &mut self,
+        keyword_regex: &str,
+        span: Option<SourceSpan>,
+    ) -> Result<()> {
+        let keyword_regex = match KeywordRegex::new(keyword_regex, self.fancy_regex) {
+            Ok(regex) => regex,
+            Err(e) => err!(
+                format!("Invalid KEYWORD regex: {e}."),
+                Some(self.file.clone()),
+                span
+            )?,
+        };
+
+        for terminal in self.terminals.values_mut() {
+            if let Some(Recognizer::StrConst(value)) = &terminal.recognizer {
+                let matched = match keyword_regex.full_match(value.as_ref()) {
+                    Ok(matched) => matched,
+                    Err(e) => err!(
+                        format!("Invalid KEYWORD regex: {e}."),
+                        Some(self.file.clone()),
+                        span
+                    )?,
+                };
+                if matched {
+                    terminal.keyword = true;
+                }
+            }
+        }
 
         Ok(())
     }

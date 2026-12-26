@@ -603,8 +603,23 @@ impl<'g, 's> PartGenerator<'g, 's> for BasePartGenerator {
                         Some(r) => match r {
                             Recognizer::StrConst(s) => {
                                 let s = s.as_ref();
-                                parse_quote! {
-                                    TokenRecognizer(TokenKind::#token_kind, Recognizer::StrMatch(#s))
+                                if term.keyword {
+                                    let escaped = if generator.settings.fancy_regex {
+                                        fancy_regex::escape(s).into_owned()
+                                    } else {
+                                        regex::escape(s)
+                                    };
+                                    let pattern = format!(r"\b{escaped}\b");
+                                    let pattern = pattern.as_str();
+                                    parse_quote! {
+                                        TokenRecognizer(TokenKind::#token_kind, Recognizer::RegexMatch(Lazy::new(|| {
+                                            Regex::new(concat!("^", #pattern)).unwrap()
+                                        })))
+                                    }
+                                } else {
+                                    parse_quote! {
+                                        TokenRecognizer(TokenKind::#token_kind, Recognizer::StrMatch(#s))
+                                    }
                                 }
                             },
                             Recognizer::RegexTerm(r) => {

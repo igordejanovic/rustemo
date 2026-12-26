@@ -514,10 +514,12 @@ version = "0.9.1"
 dependencies = [
  "clap",
  "convert_case",
+ "fancy-regex",
  "itertools",
  "prettyplease",
  "proc-macro2",
  "quote",
+ "regex",
  "rustemo",
  "syn 1.0.109",
  "thiserror",

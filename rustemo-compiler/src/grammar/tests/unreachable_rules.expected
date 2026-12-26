@@ -332,6 +332,7 @@ Grammar {
                 annotation: None,
                 recognizer: None,
                 has_content: false,
+                keyword: false,
                 reachable: Cell {
                     value: false,
                 },
@@ -354,6 +355,7 @@ Grammar {
                     ),
                 ),
                 has_content: false,
+                keyword: false,
                 reachable: Cell {
                     value: false,
                 },
@@ -376,6 +378,7 @@ Grammar {
                     ),
                 ),
                 has_content: false,
+                keyword: false,
                 reachable: Cell {
                     value: true,
                 },
@@ -398,6 +401,7 @@ Grammar {
                     ),
                 ),
                 has_content: false,
+                keyword: false,
                 reachable: Cell {
                     value: false,
                 },
